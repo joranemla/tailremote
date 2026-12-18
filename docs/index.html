@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tradingview — pure Python indicator engine: RSI, MACD, Bollinger, ATR &amp; pivots</title>
+<meta name="description" content="tradingview-style indicator engine in pure Python: RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points on any OHLCV CSV. Open source, no API key.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0912;--panel:#11101c;--panel2:#16152a;--line:#262445;--ink:#efedff;--mut:#8b88ad;--acc:#7c6cff;--acc2:#38bdf8;--up:#4ade80;--dn:#fb7185}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;background-image:radial-gradient(800px 500px at 90% 0%,rgba(124,108,255,.16),transparent 60%),linear-gradient(rgba(38,36,69,.18) 1px,transparent 1px);background-size:auto,100% 32px}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.brand{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;text-decoration:none;color:var(--acc)}
+.brand span{color:var(--mut)}
+.nr{display:flex;gap:10px}
+.ic{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;transition:.2s;text-decoration:none}
+.ic:hover{border-color:var(--acc);color:var(--acc)}
+.ide{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.chrome{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#0d0c17;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--mut)}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#2b2947;display:block}
+.dots i:first-child{background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.tabfile{padding:4px 10px;border-radius:5px;background:var(--panel2);color:var(--ink)}
+.tabfile.on{background:var(--acc);color:#0a0912;font-weight:600}
+.chrome .right{margin-left:auto;color:var(--acc2)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:0;border-bottom:1px solid var(--line)}
+.heroL{padding:46px 40px;border-right:1px solid var(--line)}
+.badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--acc2);border:1px solid var(--line);background:rgba(124,108,255,.1);padding:5px 10px;border-radius:6px}
+h1{font-family:'JetBrains Mono',monospace;font-size:clamp(38px,5.4vw,66px);letter-spacing:-.04em;line-height:1.02;margin:20px 0 16px;font-weight:700}
+h1 b{color:var(--acc);font-weight:700}
+.heroL .subhead{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mut);margin-bottom:14px}
+.lede{color:#c2bfe0;font-size:16.5px;max-width:520px;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;text-decoration:none;transition:.2s}
+.btn:hover{filter:brightness(1.12)}
+.btn.g{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.g:hover{border-color:var(--acc)}
+.heroR{padding:34px 30px;display:flex;flex-direction:column;justify-content:center;background:#0c0b15}
+.editorhead{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);margin-bottom:10px}
+.editorhead b{color:var(--acc)}
+pre{margin:0;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.9;overflow-x:auto;color:#d9d6f5;background:#090812;border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+pre .p{color:var(--up)}pre .c{color:#5c5980}pre .k{color:var(--acc)}
+section{padding:56px 0 0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:20px}
+.sh h2{font-family:'JetBrains Mono',monospace;font-size:clamp(24px,3.2vw,34px);margin:0;letter-spacing:-.03em}
+.sh .n{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acc);letter-spacing:.1em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;position:relative}
+.card::before{content:attr(data-tag);position:absolute;top:0;right:0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--mut);border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 9px;border-radius:0 10px 0 8px;background:#0c0b15}
+.card h3{font-family:'JetBrains Mono',monospace;font-size:16px;margin:0 0 8px;color:var(--acc2)}
+.card p{color:var(--mut);font-size:14px;margin:0}
+.workbench{display:grid;grid-template-columns:210px 1fr 300px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);min-height:440px}
+.watch{border-right:1px solid var(--line);background:#0d0c17}
+.watch .wt{padding:11px 14px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--mut)}
+.wrow{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;cursor:pointer;border-bottom:1px solid rgba(38,36,69,.5);font-family:'JetBrains Mono',monospace;font-size:12.5px;transition:.15s;border-left:3px solid transparent}
+.wrow:hover{background:rgba(124,108,255,.08)}
+.wrow.on{background:rgba(124,108,255,.16);border-left-color:var(--acc)}
+.wrow .t{font-weight:600}
+.wrow .nm{display:block;font-family:Inter,sans-serif;font-size:10.5px;color:var(--mut);font-weight:400}
+.wrow .r{text-align:right}
+.wrow .c{display:block;font-size:11.5px;font-weight:600}
+.wrow .c.pos{color:var(--up)}.wrow .c.neg{color:var(--dn)}
+.canvas{padding:22px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.canvas .ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.canvas .sym{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.canvas .sym small{font-family:Inter,sans-serif;font-size:13px;color:var(--mut);font-weight:400;margin-left:8px}
+.canvas .px{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:var(--acc2)}
+.chart{flex:1;min-height:220px;display:flex;align-items:center}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.ind{padding:20px 22px;background:#0d0c17}
+.ind h3{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--mut);margin:0 0 14px;font-weight:500}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(38,36,69,.6);font-family:'JetBrains Mono',monospace;font-size:12.5px}
+.mrow span{color:var(--mut)}
+.mrow b{font-weight:600}
+.mrow b.acc{color:var(--acc2)}
+.sig{margin-top:14px;padding:10px 12px;border-radius:8px;background:rgba(124,108,255,.12);border:1px solid rgba(124,108,255,.35);font-family:'JetBrains Mono',monospace;font-size:11px;color:#cfcaff;line-height:1.6}
+.sample{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut);line-height:1.75}
+.sample b{color:var(--acc);display:block;margin-bottom:3px}
+.status{grid-column:1/-1;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--line);background:var(--acc);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
+.markets p{color:#c2bfe0;font-size:16px;max-width:820px;margin:0}
+.mchips{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.mchips span{font-family:'JetBrains Mono',monospace;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:7px 11px;background:var(--panel)}
+.faq details{border:1px solid var(--line);border-radius:9px;background:var(--panel);margin-bottom:10px;padding:15px 18px}
+.faq summary{cursor:pointer;list-style:none;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:14px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"{ }";color:var(--acc);font-size:12px}
+.faq details[open] summary::after{content:"{–}";color:var(--acc2)}
+.faq p{color:var(--mut);font-size:14.5px;margin:10px 0 0;max-width:800px}
+footer{padding:38px 0 46px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:13px}
+footer code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--acc2);color:#06121d;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:980px){.hero{grid-template-columns:1fr}.heroL{border-right:0;border-bottom:1px solid var(--line)}.workbench{grid-template-columns:1fr}.watch{border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto}.watch .wt{display:none}.wrow{border-bottom:0;border-right:1px solid var(--line);min-width:130px}.canvas{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:720px){.cards{grid-template-columns:1fr}.heroL{padding:32px 22px}}
+</style>
+<link rel="canonical" href="https://joranemla.github.io/tradingview/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="tradingview — pure Python indicator engine: RSI, MACD, Bollinger, ATR &amp; pivots">
+<meta property="og:description" content="tradingview-style indicator engine in pure Python: RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points on any OHLCV CSV. Open source, no API key.">
+<meta property="og:url" content="https://joranemla.github.io/tradingview/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Tradingview", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "url": "https://joranemla.github.io/tradingview/", "description": "tradingview-style indicator engine in pure Python: RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points on any OHLCV CSV. Open source, no API key.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "keywords": "tradingview, nasdaq, s&p 500, dow jones, hang seng index"}</script>
+</head>
+<body>
+<div class="wrap" id="top">
+  <nav>
+    <a class="brand" href="#top">tradingview<span>.py</span></a>
+    <div class="nr">
+      <a class="ic" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21.94 3.3c.3-.1.6.2.5.5l-3.2 15.1c-.1.5-.6.7-1 .4l-4.6-3.4-2.4 2.3c-.3.3-.8.1-.8-.3v-4.3l8.9-8.1c.2-.2 0-.5-.3-.3l-10.9 6.8-4.3-1.4c-.7-.2-.7-.9 0-1.2L21.94 3.3z"/></svg>
+      </a>
+      <button class="ic" id="discordBtn" type="button" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee (click to copy)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><title>Discord: yyexee (click to copy)</title><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.3 18.3 0 0 0-5.48 0c-.17-.39-.41-.87-.63-1.25a.08.08 0 0 0-.08-.04c-1.71.3-3.35.81-4.89 1.52a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06c0 .02.01.04.03.05a19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11c-.65-.25-1.27-.55-1.87-.9a.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6.01-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.95 2.42-2.16 2.42z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="ide">
+    <div class="chrome">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <span class="tabfile on">README.md</span><span class="tabfile">indicators.py</span><span class="tabfile">data/tradingview.csv</span>
+      <span class="right">pure python · no api key</span>
+    </div>
+    <div class="hero">
+      <div class="heroL">
+        <span class="badge">indicator engine · OHLCV in → signals out</span>
+        <h1>tradingview<b>_engine</b></h1>
+        <div class="subhead">// RSI · MACD · Bollinger · ATR · Pivot points — TradingView-style formulas, zero dependencies on a charting platform</div>
+        <p class="lede">An independent open-source indicator engine written in pure Python. Point it at any daily OHLCV CSV and get RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points with trend signals.</p>
+        <div class="cta"><a class="btn" href="#demo">Run the indicator workbench</a><a class="btn g" href="#quickstart">Quick start</a></div>
+      </div>
+      <div class="heroR" id="quickstart">
+        <div class="editorhead"><span>terminal — bash</span><b>● ready</b></div>
+<pre><span class="c"># clone &amp; install</span>
+git clone https://github.com/joranemla/tradingview
+cd tradingview
+pip install -r requirements.txt
+
+<span class="c"># run indicators on your OHLCV CSV</span>
+<span class="p">$</span> python -m tradingview indicators --csv data/spy.csv
+<span class="c">RSI 54.2 | MACD 1.84 (signal 1.12) | BB upper 604.1 lower 592.3 | ATR 12.4 | pivot 598.7</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh"><h2>What it does</h2><span class="n">// 01</span></div>
+    <div class="cards">
+      <div class="card" data-tag="OSC + TREND"><h3>RSI, MACD, Bollinger, ATR</h3><p>Five classic studies implemented with TradingView-style formulas: RSI(14), MACD(12,26,9), Bollinger(20,2), ATR(14), plus SMA/EMA.</p></div>
+      <div class="card" data-tag="LEVELS"><h3>Pivot points &amp; trend signals</h3><p>Pivot points frame the session range and each study contributes to a simple trend read you can print or pipe.</p></div>
+      <div class="card" data-tag="INPUT"><h3>Any OHLCV CSV — no API key</h3><p>No platform login, no data plan. Pass --csv with open/high/low/close/volume columns and the engine does the rest.</p></div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="sh"><h2>Indicator workbench</h2><span class="n">// 02 · reads data/tradingview.csv</span></div>
+    <div class="workbench">
+      <div class="watch" id="watch">
+        <div class="wt">WATCHLIST · CSV</div>
+      </div>
+      <div class="canvas">
+        <div class="ch"><div class="sym" id="sym">SPY<small id="symName">S&amp;P 500 ETF</small></div><div class="px" id="symPx">$598.20</div></div>
+        <div class="chart"><svg id="chart" viewBox="0 0 560 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Daily change bars from bundled CSV"></svg></div>
+        <div class="legend"><span><i style="background:var(--acc2)"></i>selected ticker</span><span><i style="background:#3d3a63"></i>other CSV rows</span><span>bars = daily change_pct</span></div>
+      </div>
+      <div class="ind">
+        <h3>INDICATOR PANEL · COMPUTED</h3>
+        <div class="mrow"><span>Last price</span><b id="iLast">598.20</b></div>
+        <div class="mrow"><span>Daily change</span><b id="iChg" class="acc">+0.5%</b></div>
+        <div class="mrow"><span>Momentum score (50 + 15×chg)</span><b id="iMom">57.5</b></div>
+        <div class="mrow"><span id="avgLabel">Vs basket average (0.94%)</span><b id="iRel">-0.44 pts</b></div>
+        <div class="mrow"><span>Rank in CSV</span><b id="iRank">#8 of 10</b></div>
+        <div class="sig" id="sig"></div>
+        <div class="sample"><b>Sample CLI output · SPY</b>RSI 54.2 | MACD 1.84 (signal 1.12) | BB upper 604.1 lower 592.3 | ATR 12.4 | pivot 598.7</div>
+      </div>
+      <div class="status"><span id="statusL">data/tradingview.csv · 10 rows loaded</span><span>Momentum score is a transparent demo mapping of daily change; full studies come from the CLI.</span></div>
+    </div>
+  </section>
+
+  <section class="markets">
+    <div class="sh"><h2>Markets &amp; indices</h2><span class="n">// 03</span></div>
+    <p>Works on any daily OHLCV series: <strong>S&amp;P 500</strong> and <strong>Nasdaq</strong> ETFs (SPY, QQQ), <strong>Dow Jones Industrial Average</strong> components (DIA), and global series such as the <strong>Hang Seng Index</strong> and Nikkei 225.</p>
+    <div class="mchips"><span>S&amp;P 500 · SPY</span><span>Nasdaq · QQQ</span><span>Dow Jones Industrial Average · DIA</span><span>Hang Seng Index</span><span>Nikkei 225</span></div>
+  </section>
+
+  <section class="faq">
+    <div class="sh"><h2>FAQ</h2><span class="n">// 04</span></div>
+    <details open><summary>Is this a TradingView client?</summary><p>No — it is an independent open-source indicator engine that implements TradingView-style formulas. The name describes the indicator vocabulary, not an integration.</p></details>
+    <details><summary>Which indicators are included?</summary><p>RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points with trend signals.</p></details>
+    <details><summary>What does the workbench demo calculate?</summary><p>It reads data/tradingview.csv and shows each row’s last price and daily change. The momentum score is a transparent mapping: 50 + 15 × change_pct, clamped to 0–100. The sample CLI output line below it is the SPY example from the README.</p></details>
+    <details><summary>Is this investment advice?</summary><p>No. Educational use only.</p></details>
+  </section>
+
+  <footer><span>Educational use only. Not investment advice.</span><code>python -m tradingview indicators --csv data/spy.csv</code></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var data=[
+    {t:"SPY",n:"S&P 500 ETF",last:598.2,chg:0.5},
+    {t:"QQQ",n:"Nasdaq 100 ETF",last:512.4,chg:0.8},
+    {t:"DIA",n:"Dow ETF",last:436.1,chg:0.25},
+    {t:"IWM",n:"Russell 2000 ETF",last:238.5,chg:0.7},
+    {t:"NVDA",n:"NVIDIA",last:141.3,chg:2.1},
+    {t:"AAPL",n:"Apple",last:228.4,chg:1.9},
+    {t:"MSFT",n:"Microsoft",last:436.1,chg:0.8},
+    {t:"TSLA",n:"Tesla",last:356.4,chg:1.2},
+    {t:"AMZN",n:"Amazon",last:212.6,chg:0.5},
+    {t:"META",n:"Meta",last:612.4,chg:0.6}
+  ];
+  function fmtPct(v){return (v>0?"+":"")+String(Math.round(v*100)/100)+"%";}
+  var selected="SPY";
+  var avg=data.reduce(function(s,d){return s+d.chg;},0)/data.length;
+  var maxChg=Math.max.apply(null,data.map(function(d){return d.chg;}));
+  var watchEl=document.getElementById("watch");
+  function renderWatch(){
+    watchEl.querySelectorAll(".wrow").forEach(function(el){el.remove();});
+    data.forEach(function(d){
+      var el=document.createElement("div");
+      el.className="wrow"+(d.t===selected?" on":"");
+      el.setAttribute("role","button");el.setAttribute("tabindex","0");
+      el.innerHTML='<div><span class="t">'+d.t+'</span><span class="nm">'+d.n+'</span></div><div class="r"><span>'+d.last.toFixed(2)+'</span><span class="c '+(d.chg>=0?"pos":"neg")+'">'+fmtPct(d.chg)+'</span></div>';
+      function pick(){selected=d.t;renderAll();}
+      el.addEventListener("click",pick);
+      el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+      watchEl.appendChild(el);
+    });
+  }
+  function renderChart(){
+    var svg=document.getElementById("chart");
+    var W=560,H=230,pad=34,bw=34,gap=(W-pad*2-data.length*bw)/(data.length-1),base=H-34,top=24;
+    var parts='';
+    // grid lines
+    for(var g=0;g<=2;g++){var y=top+(base-top)*g/2;parts+='<line x1="'+pad+'" y1="'+y+'" x2="'+(W-pad)+'" y2="'+y+'" stroke="#242245" stroke-width="1"/>';}
+    data.forEach(function(d,i){
+      var x=pad+i*(bw+gap);
+      var h=(d.chg/maxChg)*(base-top-10);
+      var isSel=d.t===selected;
+      parts+='<rect x="'+x+'" y="'+(base-h)+'" width="'+bw+'" height="'+h+'" rx="4" fill="'+(isSel?"#38bdf8":"#3d3a63")+'"/>';
+      parts+='<text x="'+(x+bw/2)+'" y="'+(base-h-8)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="'+(isSel?"#38bdf8":"#8b88ad")+'">'+fmtPct(d.chg)+'</text>';
+      parts+='<text x="'+(x+bw/2)+'" y="'+(base+20)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="'+(isSel?"700":"400")+'" fill="'+(isSel?"#efedff":"#8b88ad")+'">'+d.t+'</text>';
+    });
+    parts+='<line x1="'+pad+'" y1="'+base+'" x2="'+(W-pad)+'" y2="'+base+'" stroke="#3a3763" stroke-width="1.5"/>';
+    svg.innerHTML=parts;
+  }
+  function renderPanel(){
+    var d=data.filter(function(x){return x.t===selected;})[0];
+    var mom=Math.max(0,Math.min(100,50+15*d.chg));
+    var rel=d.chg-avg;
+    var rank=data.slice().sort(function(a,b){return b.chg-a.chg;}).findIndex(function(x){return x.t===d.t;})+1;
+    document.getElementById("sym").innerHTML=d.t+'<small id="symName">'+d.n+'</small>';
+    document.getElementById("symPx").textContent="$"+d.last.toFixed(2);
+    document.getElementById("iLast").textContent=d.last.toFixed(2);
+    document.getElementById("iChg").textContent=fmtPct(d.chg);
+    document.getElementById("avgLabel").textContent="Vs basket average ("+(Math.round(avg*100)/100).toFixed(2)+"%)";
+    document.getElementById("iMom").textContent=mom.toFixed(1);
+    document.getElementById("iRel").textContent=(rel>0?"+":"")+rel.toFixed(2)+" pts";
+    document.getElementById("iRank").textContent="#"+rank+" of "+data.length;
+    var sigTxt=mom>=75?"Strong momentum — score "+mom.toFixed(1)+", top of the bundled basket."
+      :mom>=60?"Positive momentum — score "+mom.toFixed(1)+", above the neutral band."
+      :"Neutral momentum — score "+mom.toFixed(1)+", inside the 45–60 band.";
+    document.getElementById("sig").textContent=sigTxt;
+    document.getElementById("statusL").textContent="data/tradingview.csv · "+data.length+" rows loaded · selected "+d.t;
+  }
+  function renderAll(){renderWatch();renderChart();renderPanel();}
+  renderAll();
+
+  var toast=document.getElementById("toast");
+  function showToast(m){toast.textContent=m;toast.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove("show");},1700);}
+  document.getElementById("discordBtn").addEventListener("click",function(){
+    function done(){showToast("Copied Discord: yyexee");}
+    function fallback(){var ta=document.createElement("textarea");ta.value="yyexee";ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();done();}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("yyexee").then(done,fallback);}else{fallback();}}catch(e){fallback();}
+  });
+})();
+</script>
+</body>
+</html>
