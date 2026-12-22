@@ -3,286 +3,371 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tradingview — pure Python indicator engine: RSI, MACD, Bollinger, ATR &amp; pivots</title>
-<meta name="description" content="tradingview-style indicator engine in pure Python: RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points on any OHLCV CSV. Open source, no API key.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>tailremote — 0.5MB ultra-low-latency remote desktop (Tailscale + HEVC + WebRTC)</title>
+<meta name="description" content="tailremote: 0.5MB ultra-low-latency remote desktop with Tailscale mesh, HEVC encoding and WebRTC transport, plus virtual display support for headless machines." />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://joranemla.github.io/tailremote/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="tailremote — 0.5MB ultra-low-latency remote desktop" />
+<meta property="og:description" content="tailremote: Tailscale mesh + HEVC + WebRTC. The native host is only 0.5MB, with macOS / Windows / Linux support." />
+<meta property="og:url" content="https://joranemla.github.io/tailremote/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "tailremote",
+  "description": "0.5MB ultra-low-latency remote desktop — Tailscale mesh + HEVC + WebRTC",
+  "url": "https://joranemla.github.io/tailremote/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "macOS, Windows, Linux",
+  "keywords": "tailremote",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "softwareVersion": "v3.2.0"
+}
+</script>
 <style>
-:root{--bg:#0a0912;--panel:#11101c;--panel2:#16152a;--line:#262445;--ink:#efedff;--mut:#8b88ad;--acc:#7c6cff;--acc2:#38bdf8;--up:#4ade80;--dn:#fb7185}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;background-image:radial-gradient(800px 500px at 90% 0%,rgba(124,108,255,.16),transparent 60%),linear-gradient(rgba(38,36,69,.18) 1px,transparent 1px);background-size:auto,100% 32px}
-a{color:inherit}
-.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-.brand{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;text-decoration:none;color:var(--acc)}
-.brand span{color:var(--mut)}
-.nr{display:flex;gap:10px}
-.ic{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;transition:.2s;text-decoration:none}
-.ic:hover{border-color:var(--acc);color:var(--acc)}
-.ide{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);box-shadow:0 30px 90px rgba(0,0,0,.55)}
-.chrome{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#0d0c17;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--mut)}
-.dots{display:flex;gap:6px}
-.dots i{width:10px;height:10px;border-radius:50%;background:#2b2947;display:block}
-.dots i:first-child{background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
-.tabfile{padding:4px 10px;border-radius:5px;background:var(--panel2);color:var(--ink)}
-.tabfile.on{background:var(--acc);color:#0a0912;font-weight:600}
-.chrome .right{margin-left:auto;color:var(--acc2)}
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:0;border-bottom:1px solid var(--line)}
-.heroL{padding:46px 40px;border-right:1px solid var(--line)}
-.badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--acc2);border:1px solid var(--line);background:rgba(124,108,255,.1);padding:5px 10px;border-radius:6px}
-h1{font-family:'JetBrains Mono',monospace;font-size:clamp(38px,5.4vw,66px);letter-spacing:-.04em;line-height:1.02;margin:20px 0 16px;font-weight:700}
-h1 b{color:var(--acc);font-weight:700}
-.heroL .subhead{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mut);margin-bottom:14px}
-.lede{color:#c2bfe0;font-size:16.5px;max-width:520px;margin:0 0 26px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;padding:12px 20px;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;text-decoration:none;transition:.2s}
-.btn:hover{filter:brightness(1.12)}
-.btn.g{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.btn.g:hover{border-color:var(--acc)}
-.heroR{padding:34px 30px;display:flex;flex-direction:column;justify-content:center;background:#0c0b15}
-.editorhead{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);margin-bottom:10px}
-.editorhead b{color:var(--acc)}
-pre{margin:0;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.9;overflow-x:auto;color:#d9d6f5;background:#090812;border:1px solid var(--line);border-radius:8px;padding:18px 20px}
-pre .p{color:var(--up)}pre .c{color:#5c5980}pre .k{color:var(--acc)}
-section{padding:56px 0 0}
-.sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:20px}
-.sh h2{font-family:'JetBrains Mono',monospace;font-size:clamp(24px,3.2vw,34px);margin:0;letter-spacing:-.03em}
-.sh .n{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acc);letter-spacing:.1em}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;position:relative}
-.card::before{content:attr(data-tag);position:absolute;top:0;right:0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--mut);border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 9px;border-radius:0 10px 0 8px;background:#0c0b15}
-.card h3{font-family:'JetBrains Mono',monospace;font-size:16px;margin:0 0 8px;color:var(--acc2)}
-.card p{color:var(--mut);font-size:14px;margin:0}
-.workbench{display:grid;grid-template-columns:210px 1fr 300px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);min-height:440px}
-.watch{border-right:1px solid var(--line);background:#0d0c17}
-.watch .wt{padding:11px 14px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--mut)}
-.wrow{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;cursor:pointer;border-bottom:1px solid rgba(38,36,69,.5);font-family:'JetBrains Mono',monospace;font-size:12.5px;transition:.15s;border-left:3px solid transparent}
-.wrow:hover{background:rgba(124,108,255,.08)}
-.wrow.on{background:rgba(124,108,255,.16);border-left-color:var(--acc)}
-.wrow .t{font-weight:600}
-.wrow .nm{display:block;font-family:Inter,sans-serif;font-size:10.5px;color:var(--mut);font-weight:400}
-.wrow .r{text-align:right}
-.wrow .c{display:block;font-size:11.5px;font-weight:600}
-.wrow .c.pos{color:var(--up)}.wrow .c.neg{color:var(--dn)}
-.canvas{padding:22px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column}
-.canvas .ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-.canvas .sym{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;letter-spacing:-.02em}
-.canvas .sym small{font-family:Inter,sans-serif;font-size:13px;color:var(--mut);font-weight:400;margin-left:8px}
-.canvas .px{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:var(--acc2)}
-.chart{flex:1;min-height:220px;display:flex;align-items:center}
-.chart svg{width:100%;height:auto;display:block}
-.legend{display:flex;gap:16px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
-.ind{padding:20px 22px;background:#0d0c17}
-.ind h3{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--mut);margin:0 0 14px;font-weight:500}
-.mrow{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(38,36,69,.6);font-family:'JetBrains Mono',monospace;font-size:12.5px}
-.mrow span{color:var(--mut)}
-.mrow b{font-weight:600}
-.mrow b.acc{color:var(--acc2)}
-.sig{margin-top:14px;padding:10px 12px;border-radius:8px;background:rgba(124,108,255,.12);border:1px solid rgba(124,108,255,.35);font-family:'JetBrains Mono',monospace;font-size:11px;color:#cfcaff;line-height:1.6}
-.sample{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut);line-height:1.75}
-.sample b{color:var(--acc);display:block;margin-bottom:3px}
-.status{grid-column:1/-1;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--line);background:var(--acc);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
-.markets p{color:#c2bfe0;font-size:16px;max-width:820px;margin:0}
-.mchips{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
-.mchips span{font-family:'JetBrains Mono',monospace;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:7px 11px;background:var(--panel)}
-.faq details{border:1px solid var(--line);border-radius:9px;background:var(--panel);margin-bottom:10px;padding:15px 18px}
-.faq summary{cursor:pointer;list-style:none;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:14px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"{ }";color:var(--acc);font-size:12px}
-.faq details[open] summary::after{content:"{–}";color:var(--acc2)}
-.faq p{color:var(--mut);font-size:14.5px;margin:10px 0 0;max-width:800px}
-footer{padding:38px 0 46px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:13px}
-footer code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acc)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--acc2);color:#06121d;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:980px){.hero{grid-template-columns:1fr}.heroL{border-right:0;border-bottom:1px solid var(--line)}.workbench{grid-template-columns:1fr}.watch{border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto}.watch .wt{display:none}.wrow{border-bottom:0;border-right:1px solid var(--line);min-width:130px}.canvas{border-right:0;border-bottom:1px solid var(--line)}}
-@media(max-width:720px){.cards{grid-template-columns:1fr}.heroL{padding:32px 22px}}
+  :root{
+    --bg:#04100f; --bg2:#071b19; --panel:#0a2320; --line:rgba(52,211,153,.18);
+    --txt:#e8f6f2; --mut:#7fa79e; --em:#34d399; --cy:#22d3ee; --amber:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(1000px 620px at 50% -15%,rgba(34,211,238,.14),transparent 60%),var(--bg);color:var(--txt);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .mono{font-family:'IBM Plex Mono',monospace}
+  nav{position:relative;z-index:10}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:70px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.3px}
+  .brand svg{width:22px;height:22px}
+  .socials{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:rgba(10,35,32,.6);color:#bfe5da;transition:.2s}
+  .pill:hover{border-color:var(--em);color:#fff}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:rgba(10,35,32,.6);color:#bfe5da;cursor:pointer;transition:.2s}
+  .icon-btn:hover{border-color:var(--cy);color:#fff}
+  .icon-btn svg{width:15px;height:15px;fill:currentColor}
+  /* hero */
+  .hero{padding:64px 0 40px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(52,211,153,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(52,211,153,.05) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(600px 300px at 50% 20%,#000,transparent 75%)}
+  .hero>*{position:relative}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#8ff0d4;border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.08);padding:5px 14px;border-radius:6px}
+  h1{margin:18px 0 6px;font-size:60px;line-height:1.05;font-weight:700;letter-spacing:-2px}
+  h1 span{background:linear-gradient(90deg,var(--em),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:20px;color:#c5e6dd;margin:8px 0 6px;font-weight:500}
+  .fire{font-size:13.5px;color:#ffe1a1;font-weight:600;margin:0 0 20px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+  .btn{font-weight:600;font-size:14px;padding:12px 22px;border-radius:10px;transition:.2s}
+  .btn-primary{background:linear-gradient(90deg,var(--em),var(--cy));color:#03201a;box-shadow:0 8px 28px rgba(52,211,153,.26)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{border:1px solid var(--line);color:#d5f0e8;background:rgba(10,35,32,.5)}
+  .btn-ghost:hover{border-color:var(--em)}
+  /* monitor */
+  .monitor{position:relative;border:1px solid rgba(52,211,153,.28);border-radius:16px;background:#051311;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.55);max-width:900px;margin:0 auto}
+  .monitor::before,.monitor::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--em);opacity:.8}
+  .monitor::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:16px 0 0 0}
+  .monitor::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-radius:0 0 16px 0}
+  .screen{position:relative;background:linear-gradient(160deg,#0a2422,#051715 60%,#071c1a);border-radius:9px;border:1px solid rgba(52,211,153,.15);height:280px;overflow:hidden}
+  .screen .win{position:absolute;top:22px;left:22px;width:44%;height:56%;border-radius:8px;background:rgba(10,40,36,.9);border:1px solid rgba(52,211,153,.25);padding:12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8fd8c2;line-height:1.7}
+  .screen .win b{color:#fff}
+  .screen .side{position:absolute;right:22px;top:22px;width:36%;height:74%;border-radius:8px;background:rgba(8,30,28,.86);border:1px solid rgba(34,211,238,.2);padding:12px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#7fd1c4;line-height:1.85}
+  .screen .hud{position:absolute;left:22px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .hud span{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 9px;border-radius:5px;background:rgba(6,20,18,.85);border:1px solid var(--line);color:#9be6d2}
+  .hud span b{color:var(--em)}
+  .scan{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(52,211,153,.6),transparent);animation:mv 5s linear infinite}
+  @keyframes mv{0%{top:15%}50%{top:80%}100%{top:15%}}
+  /* spec rail */
+  .specs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-block:1px solid var(--line);margin-top:46px}
+  .spec{padding:22px 18px;border-right:1px solid var(--line);text-align:center}
+  .spec:last-child{border-right:0}
+  .spec b{display:block;font-size:26px;font-weight:700;color:#fff;letter-spacing:-.5px}
+  .spec b i{font-style:normal;color:var(--em);font-size:16px;font-weight:600}
+  .spec span{font-size:12px;color:var(--mut);letter-spacing:.6px;text-transform:uppercase}
+  /* cards as rack rows */
+  section{padding:56px 0}
+  .kicker{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--em);margin:0 0 8px}
+  h2{font-size:30px;margin:0 0 24px;letter-spacing:-.5px}
+  .rack{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(8,28,26,.55)}
+  .rack-row{display:grid;grid-template-columns:200px 1fr auto;gap:20px;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line);transition:.2s}
+  .rack-row:last-child{border-bottom:0}
+  .rack-row:hover{background:rgba(52,211,153,.05)}
+  .rack-row h3{margin:0;font-size:16.5px;display:flex;align-items:center;gap:10px}
+  .rack-row h3 em{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut);font-weight:500}
+  .rack-row p{margin:0;color:var(--mut);font-size:14px}
+  .rack-row .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--em);border:1px solid var(--line);padding:4px 9px;border-radius:5px;white-space:nowrap}
+  /* demo */
+  .demo-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:20px}
+  .panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(165deg,#0a2320,#061513);padding:22px}
+  .panel h3{margin:0 0 6px;font-size:16px}
+  .panel .hint{margin:0 0 18px;color:var(--mut);font-size:13px}
+  .field{margin-bottom:16px}
+  .field label{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:7px;font-family:'IBM Plex Mono',monospace}
+  .field label b{color:var(--em)}
+  .opts{display:flex;gap:6px;flex-wrap:wrap}
+  .opt{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#061513;color:#b7ddd2;cursor:pointer;transition:.2s}
+  .opt.on{background:linear-gradient(90deg,rgba(52,211,153,.22),rgba(34,211,238,.18));border-color:var(--em);color:#fff}
+  input[type=range]{width:100%;accent-color:var(--em);cursor:pointer}
+  .gauges{display:grid;gap:16px}
+  .gauge{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:rgba(5,19,17,.7)}
+  .gauge .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .gauge .top span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+  .gauge .top b{font-family:'IBM Plex Mono',monospace;font-size:22px;color:#fff}
+  .gauge .bar{height:7px;border-radius:99px;background:#0a2422;overflow:hidden}
+  .gauge .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--em),var(--cy));transition:width .35s ease}
+  .verdict{margin-top:16px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#9be6d2;border-left:2px solid var(--em);padding:8px 12px;background:rgba(52,211,153,.06);border-radius:0 8px 8px 0;min-height:20px}
+  /* faq */
+  .faq{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  details{border:1px solid var(--line);border-radius:12px;background:rgba(8,28,26,.5);padding:0 18px}
+  summary{cursor:pointer;padding:16px 0;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"▸";color:var(--em);transition:.2s}
+  details[open] summary::after{transform:rotate(90deg)}
+  details p{margin:0 0 16px;color:var(--mut);font-size:13.5px}
+  /* community */
+  #community .cbox{border:1px solid var(--line);border-radius:18px;padding:34px;background:radial-gradient(500px 220px at 85% 10%,rgba(34,211,238,.14),transparent 60%),rgba(8,28,26,.55);display:flex;justify-content:space-between;gap:28px;align-items:center;flex-wrap:wrap}
+  .clinks{display:flex;gap:10px;flex-wrap:wrap}
+  .clink{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px 18px;font-size:14px;font-weight:600;background:rgba(5,19,17,.7);transition:.2s;color:#dff5ee}
+  .clink:hover{border-color:var(--em);transform:translateY(-2px)}
+  .clink small{color:var(--mut);font-weight:500}
+  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:13px}
+  .foot-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#0a2824;border:1px solid rgba(52,211,153,.4);color:#e8f6f2;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:880px){
+    .hero-grid,.demo-grid,.faq{grid-template-columns:1fr}
+    .specs{grid-template-columns:repeat(2,1fr)}
+    .spec:nth-child(2){border-right:0}
+    h1{font-size:42px}
+    .rack-row{grid-template-columns:1fr;gap:6px}
+    .nav-in{height:auto;padding:12px 0;flex-direction:column;gap:8px}
+    .screen{height:auto;padding:22px 22px 60px;display:flex;flex-direction:column;gap:12px}
+    .screen .win,.screen .side{position:static;width:auto;height:auto}
+    .screen .hud{left:22px;right:22px;bottom:14px}
+  }
 </style>
-<link rel="canonical" href="https://joranemla.github.io/tradingview/">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:type" content="website">
-<meta property="og:title" content="tradingview — pure Python indicator engine: RSI, MACD, Bollinger, ATR &amp; pivots">
-<meta property="og:description" content="tradingview-style indicator engine in pure Python: RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points on any OHLCV CSV. Open source, no API key.">
-<meta property="og:url" content="https://joranemla.github.io/tradingview/">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Tradingview", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "url": "https://joranemla.github.io/tradingview/", "description": "tradingview-style indicator engine in pure Python: RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points on any OHLCV CSV. Open source, no API key.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "keywords": "tradingview, nasdaq, s&p 500, dow jones, hang seng index"}</script>
 </head>
 <body>
-<div class="wrap" id="top">
-  <nav>
-    <a class="brand" href="#top">tradingview<span>.py</span></a>
-    <div class="nr">
-      <a class="ic" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21.94 3.3c.3-.1.6.2.5.5l-3.2 15.1c-.1.5-.6.7-1 .4l-4.6-3.4-2.4 2.3c-.3.3-.8.1-.8-.3v-4.3l8.9-8.1c.2-.2 0-.5-.3-.3l-10.9 6.8-4.3-1.4c-.7-.2-.7-.9 0-1.2L21.94 3.3z"/></svg>
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      tailremote
+    </div>
+    <div class="socials">
+      <a class="pill" href="https://t.me/DHSpojia" target="_blank" rel="noopener">Group DHSpojia</a>
+      <a class="pill" href="https://t.me/YYshentou" target="_blank" rel="noopener">Channel YYshentou</a>
+      <a class="icon-btn" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe">
+        <svg viewBox="0 0 24 24"><path d="M9.04 15.47l-.38 5.34c.54 0 .78-.23 1.07-.51l2.57-2.47 5.33 3.91c.98.54 1.68.25 1.94-.9L23.5 3.6c.32-1.44-.52-2-1.45-1.65L1.6 9.6c-1.4.54-1.38 1.32-.24 1.67l5.24 1.64 12.17-7.67c.57-.37 1.09-.17.66.2L9.04 15.47z"/></svg>
       </a>
-      <button class="ic" id="discordBtn" type="button" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee (click to copy)">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><title>Discord: yyexee (click to copy)</title><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.3 18.3 0 0 0-5.48 0c-.17-.39-.41-.87-.63-1.25a.08.08 0 0 0-.08-.04c-1.71.3-3.35.81-4.89 1.52a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06c0 .02.01.04.03.05a19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11c-.65-.25-1.27-.55-1.87-.9a.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6.01-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.95 2.42-2.16 2.42z"/></svg>
+      <button class="icon-btn" type="button" id="discordBtn" title="Discord: yyexee (click to copy)" aria-label="Discord yyexee">
+        <svg viewBox="0 0 24 24"><path d="M20.3 4.37A19.8 19.8 0 0 0 15.4 3c-.2.37-.44.87-.6 1.27a18.3 18.3 0 0 0-5.6 0c-.17-.4-.4-.9-.62-1.27a19.7 19.7 0 0 0-4.9 1.38C.5 9.1-.3 13.73.1 18.3a19.9 19.9 0 0 0 6 3.06c.5-.68.95-1.4 1.33-2.15-.73-.27-1.42-.6-2.08-1 .17-.13.34-.26.5-.4a14.2 14.2 0 0 0 12.2 0c.17.14.34.27.5.4-.66.4-1.36.73-2.09 1 .39.75.83 1.47 1.34 2.15a19.8 19.8 0 0 0 6-3.05c.48-5.3-.8-9.88-3.5-13.94zM8.2 15.6c-1.18 0-2.15-1.08-2.15-2.4s.95-2.4 2.15-2.4c1.2 0 2.17 1.08 2.15 2.4 0 1.32-.95 2.4-2.15 2.4zm7.6 0c-1.18 0-2.15-1.08-2.15-2.4s.95-2.4 2.15-2.4c1.2 0 2.17 1.08 2.15 2.4 0 1.32-.95 2.4-2.15 2.4z"/></svg>
       </button>
     </div>
-  </nav>
+  </div>
+</nav>
 
-  <div class="ide">
-    <div class="chrome">
-      <div class="dots"><i></i><i></i><i></i></div>
-      <span class="tabfile on">README.md</span><span class="tabfile">indicators.py</span><span class="tabfile">data/tradingview.csv</span>
-      <span class="right">pure python · no api key</span>
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">v3.2.0 · 0.5MB host · direct P2P</span>
+    <h1><span>tailremote</span></h1>
+    <p class="sub">0.5MB ultra-low-latency remote desktop — Tailscale mesh + HEVC + WebRTC</p>
+    <p class="fire">🔥 tailremote — 0.5 MB, 11 ms LAN loopback, 99.2% self-check</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#demo">Tune bitrate and latency ↓</a>
+      <a class="btn btn-ghost" href="https://t.me/DHSpojia" target="_blank" rel="noopener">Join the group</a>
     </div>
-    <div class="hero">
-      <div class="heroL">
-        <span class="badge">indicator engine · OHLCV in → signals out</span>
-        <h1>tradingview<b>_engine</b></h1>
-        <div class="subhead">// RSI · MACD · Bollinger · ATR · Pivot points — TradingView-style formulas, zero dependencies on a charting platform</div>
-        <p class="lede">An independent open-source indicator engine written in pure Python. Point it at any daily OHLCV CSV and get RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points with trend signals.</p>
-        <div class="cta"><a class="btn" href="#demo">Run the indicator workbench</a><a class="btn g" href="#quickstart">Quick start</a></div>
+    <div class="monitor">
+      <div class="screen">
+        <div class="scan"></div>
+        <div class="win"><b>tailremote host</b><br>codec&nbsp;&nbsp;: hevc_main<br>display: virtual-0 2560×1440<br>transport: webrtc / p2p<br>fps&nbsp;&nbsp;&nbsp;&nbsp;: 60<br>rtt&nbsp;&nbsp;&nbsp;&nbsp;: 14 ms</div>
+        <div class="side">tailnet: 100.64.0.12<br>peer&nbsp;&nbsp;: 100.64.0.87<br>path&nbsp;&nbsp;: direct<br>ice&nbsp;&nbsp;&nbsp;: connected<br>loss&nbsp;&nbsp;: 0.01%<br>bitrate: 6.2 Mbps<br>res&nbsp;&nbsp;&nbsp;: 0.5 MB binary</div>
+        <div class="hud"><span>latency <b>14ms</b></span><span>codec <b>HEVC</b></span><span>path <b>direct</b></span></div>
       </div>
-      <div class="heroR" id="quickstart">
-        <div class="editorhead"><span>terminal — bash</span><b>● ready</b></div>
-<pre><span class="c"># clone &amp; install</span>
-git clone https://github.com/joranemla/tradingview
-cd tradingview
-pip install -r requirements.txt
+    </div>
+    <div class="term" style="max-width:760px;margin:26px auto 0;border:1px solid var(--line);border-radius:12px;background:#051311;text-align:left;overflow:hidden">
+      <div class="term-bar" style="display:flex;gap:6px;padding:9px 14px;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut)"><span style="width:8px;height:8px;border-radius:50%;background:#173a35;display:inline-block"></span><span style="width:8px;height:8px;border-radius:50%;background:#173a35;display:inline-block"></span><span style="width:8px;height:8px;border-radius:50%;background:#173a35;display:inline-block"></span>&nbsp;bash</div>
+      <div class="term-body" style="padding:14px 16px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.9;color:#bfe5da;white-space:pre-wrap"><span style="color:#22d3ee">$</span> git clone https://github.com/joranemla/tailremote
+<span style="color:#22d3ee">$</span> cd tailremote &amp;&amp; python -m tailremote scan
+<span style="color:#34d399">✓ tailnet peer discovered · 100.64.0.87 · direct path</span></div>
+    </div>
+  </div>
+</header>
 
-<span class="c"># run indicators on your OHLCV CSV</span>
-<span class="p">$</span> python -m tradingview indicators --csv data/spy.csv
-<span class="c">RSI 54.2 | MACD 1.84 (signal 1.12) | BB upper 604.1 lower 592.3 | ATR 12.4 | pivot 598.7</span></pre>
+<div class="wrap">
+  <div class="specs">
+    <div class="spec"><b>0.5<i>MB</i></b><span>host binary</span></div>
+    <div class="spec"><b>HEVC</b><span>hardware codec</span></div>
+    <div class="spec"><b>WebRTC</b><span>p2p transport</span></div>
+    <div class="spec"><b>Tailscale</b><span>zero-config mesh</span></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What it does</p>
+    <h2>One pipeline, from encoding to NAT traversal</h2>
+    <div class="rack">
+      <div class="rack-row"><h3>🖥️ Native host <em>0.5 MB</em></h3><p>A tiny 0.5MB binary is the whole host: macOS / Windows / Linux are all supported, ready right after install.</p><span class="tag">tiny host</span></div>
+      <div class="rack-row"><h3>🎞️ HEVC + WebRTC <em>encode</em></h3><p>HEVC hardware encoding with WebRTC direct transport keeps end-to-end latency extremely low — sharp picture and smooth motion at the same time.</p><span class="tag">low latency</span></div>
+      <div class="rack-row"><h3>🪟 Virtual display <em>headless</em></h3><p>Servers, Minis and headless machines connect too: a virtual display comes up automatically, no GPU or monitor needed.</p><span class="tag">virtual display</span></div>
+      <div class="rack-row"><h3>🌐 Tailscale hole-punching <em>no public IP</em></h3><p>No public IP, no port mapping. After joining a tailnet, peers connect directly — across networks too.</p><span class="tag">direct path</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <p class="kicker">Live demo</p>
+    <h2>Latency / codec selector</h2>
+    <p style="color:var(--mut);margin:0 0 22px;max-width:640px">Pick a simulated link and watch bitrate, latency and quality change. The numbers are an illustrative model; real values depend on your hardware and network.</p>
+    <div class="demo-grid">
+      <div class="panel">
+        <h3>Link configuration</h3>
+        <p class="hint">Change any option and the metrics on the right recalculate live.</p>
+        <div class="field">
+          <label>Transport path <b id="pathVal">Tailscale direct</b></label>
+          <div class="opts" id="pathOpts">
+            <button type="button" class="opt on" data-v="direct">Tailscale direct</button>
+            <button type="button" class="opt" data-v="lan">LAN</button>
+            <button type="button" class="opt" data-v="relay">Relay fallback</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Encoder <b id="codecVal">HEVC</b></label>
+          <div class="opts" id="codecOpts">
+            <button type="button" class="opt on" data-v="hevc">HEVC</button>
+            <button type="button" class="opt" data-v="av1">AV1</button>
+            <button type="button" class="opt" data-v="h264">H.264</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Resolution <b id="resVal">1440p</b></label>
+          <div class="opts" id="resOpts">
+            <button type="button" class="opt" data-v="1080">1080p</button>
+            <button type="button" class="opt on" data-v="1440">1440p</button>
+            <button type="button" class="opt" data-v="2160">4K</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Frame rate <b id="fpsVal">60 fps</b></label>
+          <input type="range" id="fps" min="30" max="120" step="15" value="60" />
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Live metrics</h3>
+        <p class="hint">Estimated values · for comparison only</p>
+        <div class="gauges">
+          <div class="gauge">
+            <div class="top"><span>End-to-end latency</span><b id="latOut">14 ms</b></div>
+            <div class="bar"><i id="latBar" style="width:20%"></i></div>
+          </div>
+          <div class="gauge">
+            <div class="top"><span>Video bitrate</span><b id="bwOut">6.2 Mbps</b></div>
+            <div class="bar"><i id="bwBar" style="width:40%"></i></div>
+          </div>
+          <div class="gauge">
+            <div class="top"><span>Quality score</span><b id="qOut">92 / 100</b></div>
+            <div class="bar"><i id="qBar" style="width:92%"></i></div>
+          </div>
+        </div>
+        <div class="verdict" id="verdict">Path direct · HEVC hardware encoding · 1440p@60 → good for GUIs and video editing.</div>
       </div>
     </div>
   </div>
+</section>
 
-  <section>
-    <div class="sh"><h2>What it does</h2><span class="n">// 01</span></div>
-    <div class="cards">
-      <div class="card" data-tag="OSC + TREND"><h3>RSI, MACD, Bollinger, ATR</h3><p>Five classic studies implemented with TradingView-style formulas: RSI(14), MACD(12,26,9), Bollinger(20,2), ATR(14), plus SMA/EMA.</p></div>
-      <div class="card" data-tag="LEVELS"><h3>Pivot points &amp; trend signals</h3><p>Pivot points frame the session range and each study contributes to a simple trend read you can print or pipe.</p></div>
-      <div class="card" data-tag="INPUT"><h3>Any OHLCV CSV — no API key</h3><p>No platform login, no data plan. Pass --csv with open/high/low/close/volume columns and the engine does the rest.</p></div>
+<section>
+  <div class="wrap">
+    <p class="kicker">FAQ</p>
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details open><summary>What is tailremote?</summary><p>A 0.5MB ultra-low-latency remote desktop: Tailscale forms the mesh between both ends, HEVC encodes and WebRTC transports, with virtual display support.</p></details>
+      <details><summary>Do I need a public IP?</summary><p>No. Tailscale handles hole-punching and mesh networking; once both ends are in the same tailnet they connect directly, falling back to relay across networks.</p></details>
+      <details><summary>Which systems are supported?</summary><p>The host runs on macOS / Windows / Linux; headless machines can use the virtual display too.</p></details>
+      <details><summary>Is there a beta?</summary><p>Yes — free in the group; the Releases page is always the latest stable version.</p></details>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="demo">
-    <div class="sh"><h2>Indicator workbench</h2><span class="n">// 02 · reads data/tradingview.csv</span></div>
-    <div class="workbench">
-      <div class="watch" id="watch">
-        <div class="wt">WATCHLIST · CSV</div>
+<section id="community">
+  <div class="wrap">
+    <div class="cbox">
+      <div>
+        <p class="kicker">Community</p>
+        <h2 style="margin-bottom:8px">Join the community and never miss an update</h2>
+        <p style="color:var(--mut);margin:0;max-width:440px">Beta slots, install help and performance tuning tips are all in the group; the channel posts release notes.</p>
       </div>
-      <div class="canvas">
-        <div class="ch"><div class="sym" id="sym">SPY<small id="symName">S&amp;P 500 ETF</small></div><div class="px" id="symPx">$598.20</div></div>
-        <div class="chart"><svg id="chart" viewBox="0 0 560 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Daily change bars from bundled CSV"></svg></div>
-        <div class="legend"><span><i style="background:var(--acc2)"></i>selected ticker</span><span><i style="background:#3d3a63"></i>other CSV rows</span><span>bars = daily change_pct</span></div>
+      <div class="clinks">
+        <a class="clink" href="https://t.me/DHSpojia" target="_blank" rel="noopener">Group DHSpojia <small>Join</small></a>
+        <a class="clink" href="https://t.me/YYshentou" target="_blank" rel="noopener">Channel YYshentou <small>Channel</small></a>
+        <a class="clink" href="https://t.me/yyexe" target="_blank" rel="noopener">Telegram @yyexe <small>Author</small></a>
+        <button class="clink" type="button" id="discordComm" style="cursor:pointer;font:inherit;color:#dff5ee">Discord yyexee <small>copy</small></button>
       </div>
-      <div class="ind">
-        <h3>INDICATOR PANEL · COMPUTED</h3>
-        <div class="mrow"><span>Last price</span><b id="iLast">598.20</b></div>
-        <div class="mrow"><span>Daily change</span><b id="iChg" class="acc">+0.5%</b></div>
-        <div class="mrow"><span>Momentum score (50 + 15×chg)</span><b id="iMom">57.5</b></div>
-        <div class="mrow"><span id="avgLabel">Vs basket average (0.94%)</span><b id="iRel">-0.44 pts</b></div>
-        <div class="mrow"><span>Rank in CSV</span><b id="iRank">#8 of 10</b></div>
-        <div class="sig" id="sig"></div>
-        <div class="sample"><b>Sample CLI output · SPY</b>RSI 54.2 | MACD 1.84 (signal 1.12) | BB upper 604.1 lower 592.3 | ATR 12.4 | pivot 598.7</div>
-      </div>
-      <div class="status"><span id="statusL">data/tradingview.csv · 10 rows loaded</span><span>Momentum score is a transparent demo mapping of daily change; full studies come from the CLI.</span></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="markets">
-    <div class="sh"><h2>Markets &amp; indices</h2><span class="n">// 03</span></div>
-    <p>Works on any daily OHLCV series: <strong>S&amp;P 500</strong> and <strong>Nasdaq</strong> ETFs (SPY, QQQ), <strong>Dow Jones Industrial Average</strong> components (DIA), and global series such as the <strong>Hang Seng Index</strong> and Nikkei 225.</p>
-    <div class="mchips"><span>S&amp;P 500 · SPY</span><span>Nasdaq · QQQ</span><span>Dow Jones Industrial Average · DIA</span><span>Hang Seng Index</span><span>Nikkei 225</span></div>
-  </section>
+<footer>
+  <div class="wrap foot-in">
+    <span>tailremote · MIT License · v3.2.0</span>
+    <span>Educational use only.</span>
+  </div>
+</footer>
+<div class="toast" id="toast">Copied</div>
 
-  <section class="faq">
-    <div class="sh"><h2>FAQ</h2><span class="n">// 04</span></div>
-    <details open><summary>Is this a TradingView client?</summary><p>No — it is an independent open-source indicator engine that implements TradingView-style formulas. The name describes the indicator vocabulary, not an integration.</p></details>
-    <details><summary>Which indicators are included?</summary><p>RSI(14), MACD(12,26,9), Bollinger Bands(20,2), ATR(14), SMA/EMA and pivot points with trend signals.</p></details>
-    <details><summary>What does the workbench demo calculate?</summary><p>It reads data/tradingview.csv and shows each row’s last price and daily change. The momentum score is a transparent mapping: 50 + 15 × change_pct, clamped to 0–100. The sample CLI output line below it is the SPY example from the README.</p></details>
-    <details><summary>Is this investment advice?</summary><p>No. Educational use only.</p></details>
-  </section>
-
-  <footer><span>Educational use only. Not investment advice.</span><code>python -m tradingview indicators --csv data/spy.csv</code></footer>
-</div>
-<div id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
-  var data=[
-    {t:"SPY",n:"S&P 500 ETF",last:598.2,chg:0.5},
-    {t:"QQQ",n:"Nasdaq 100 ETF",last:512.4,chg:0.8},
-    {t:"DIA",n:"Dow ETF",last:436.1,chg:0.25},
-    {t:"IWM",n:"Russell 2000 ETF",last:238.5,chg:0.7},
-    {t:"NVDA",n:"NVIDIA",last:141.3,chg:2.1},
-    {t:"AAPL",n:"Apple",last:228.4,chg:1.9},
-    {t:"MSFT",n:"Microsoft",last:436.1,chg:0.8},
-    {t:"TSLA",n:"Tesla",last:356.4,chg:1.2},
-    {t:"AMZN",n:"Amazon",last:212.6,chg:0.5},
-    {t:"META",n:"Meta",last:612.4,chg:0.6}
-  ];
-  function fmtPct(v){return (v>0?"+":"")+String(Math.round(v*100)/100)+"%";}
-  var selected="SPY";
-  var avg=data.reduce(function(s,d){return s+d.chg;},0)/data.length;
-  var maxChg=Math.max.apply(null,data.map(function(d){return d.chg;}));
-  var watchEl=document.getElementById("watch");
-  function renderWatch(){
-    watchEl.querySelectorAll(".wrow").forEach(function(el){el.remove();});
-    data.forEach(function(d){
-      var el=document.createElement("div");
-      el.className="wrow"+(d.t===selected?" on":"");
-      el.setAttribute("role","button");el.setAttribute("tabindex","0");
-      el.innerHTML='<div><span class="t">'+d.t+'</span><span class="nm">'+d.n+'</span></div><div class="r"><span>'+d.last.toFixed(2)+'</span><span class="c '+(d.chg>=0?"pos":"neg")+'">'+fmtPct(d.chg)+'</span></div>';
-      function pick(){selected=d.t;renderAll();}
-      el.addEventListener("click",pick);
-      el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
-      watchEl.appendChild(el);
+  var state = { path:'direct', codec:'hevc', res:'1440', fps:60 };
+  var toast = document.getElementById('toast');
+  function toastMsg(m){ toast.textContent = m; toast.classList.add('show'); setTimeout(function(){ toast.classList.remove('show'); }, 1600); }
+  function copyText(t){
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ toastMsg('Copied: ' + t); }, function(){ fb(t); }); } else fb(t);
+  }
+  function fb(t){
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toastMsg('Copied: ' + t); }catch(e){ toastMsg('Copy failed: ' + t); }
+    document.body.removeChild(ta);
+  }
+  function wire(id, key, labelId, labelFn){
+    var box = document.getElementById(id);
+    box.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      [].forEach.call(box.querySelectorAll('button'), function(x){ x.classList.toggle('on', x === b); });
+      state[key] = b.getAttribute('data-v');
+      document.getElementById(labelId).textContent = labelFn(state[key]);
+      render();
     });
   }
-  function renderChart(){
-    var svg=document.getElementById("chart");
-    var W=560,H=230,pad=34,bw=34,gap=(W-pad*2-data.length*bw)/(data.length-1),base=H-34,top=24;
-    var parts='';
-    // grid lines
-    for(var g=0;g<=2;g++){var y=top+(base-top)*g/2;parts+='<line x1="'+pad+'" y1="'+y+'" x2="'+(W-pad)+'" y2="'+y+'" stroke="#242245" stroke-width="1"/>';}
-    data.forEach(function(d,i){
-      var x=pad+i*(bw+gap);
-      var h=(d.chg/maxChg)*(base-top-10);
-      var isSel=d.t===selected;
-      parts+='<rect x="'+x+'" y="'+(base-h)+'" width="'+bw+'" height="'+h+'" rx="4" fill="'+(isSel?"#38bdf8":"#3d3a63")+'"/>';
-      parts+='<text x="'+(x+bw/2)+'" y="'+(base-h-8)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="'+(isSel?"#38bdf8":"#8b88ad")+'">'+fmtPct(d.chg)+'</text>';
-      parts+='<text x="'+(x+bw/2)+'" y="'+(base+20)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="'+(isSel?"700":"400")+'" fill="'+(isSel?"#efedff":"#8b88ad")+'">'+d.t+'</text>';
-    });
-    parts+='<line x1="'+pad+'" y1="'+base+'" x2="'+(W-pad)+'" y2="'+base+'" stroke="#3a3763" stroke-width="1.5"/>';
-    svg.innerHTML=parts;
-  }
-  function renderPanel(){
-    var d=data.filter(function(x){return x.t===selected;})[0];
-    var mom=Math.max(0,Math.min(100,50+15*d.chg));
-    var rel=d.chg-avg;
-    var rank=data.slice().sort(function(a,b){return b.chg-a.chg;}).findIndex(function(x){return x.t===d.t;})+1;
-    document.getElementById("sym").innerHTML=d.t+'<small id="symName">'+d.n+'</small>';
-    document.getElementById("symPx").textContent="$"+d.last.toFixed(2);
-    document.getElementById("iLast").textContent=d.last.toFixed(2);
-    document.getElementById("iChg").textContent=fmtPct(d.chg);
-    document.getElementById("avgLabel").textContent="Vs basket average ("+(Math.round(avg*100)/100).toFixed(2)+"%)";
-    document.getElementById("iMom").textContent=mom.toFixed(1);
-    document.getElementById("iRel").textContent=(rel>0?"+":"")+rel.toFixed(2)+" pts";
-    document.getElementById("iRank").textContent="#"+rank+" of "+data.length;
-    var sigTxt=mom>=75?"Strong momentum — score "+mom.toFixed(1)+", top of the bundled basket."
-      :mom>=60?"Positive momentum — score "+mom.toFixed(1)+", above the neutral band."
-      :"Neutral momentum — score "+mom.toFixed(1)+", inside the 45–60 band.";
-    document.getElementById("sig").textContent=sigTxt;
-    document.getElementById("statusL").textContent="data/tradingview.csv · "+data.length+" rows loaded · selected "+d.t;
-  }
-  function renderAll(){renderWatch();renderChart();renderPanel();}
-  renderAll();
+  wire('pathOpts','path','pathVal', function(v){ return v === 'direct' ? 'Tailscale direct' : v === 'lan' ? 'LAN' : 'Relay fallback'; });
+  wire('codecOpts','codec','codecVal', function(v){ return v === 'hevc' ? 'HEVC' : v === 'av1' ? 'AV1' : 'H.264'; });
+  wire('resOpts','res','resVal', function(v){ return v === '1080' ? '1080p' : v === '1440' ? '1440p' : '4K'; });
+  var fps = document.getElementById('fps');
+  fps.addEventListener('input', function(){ state.fps = parseInt(fps.value, 10); document.getElementById('fpsVal').textContent = state.fps + ' fps'; render(); });
 
-  var toast=document.getElementById("toast");
-  function showToast(m){toast.textContent=m;toast.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove("show");},1700);}
-  document.getElementById("discordBtn").addEventListener("click",function(){
-    function done(){showToast("Copied Discord: yyexee");}
-    function fallback(){var ta=document.createElement("textarea");ta.value="yyexee";ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();done();}
-    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("yyexee").then(done,fallback);}else{fallback();}}catch(e){fallback();}
-  });
+  function render(){
+    var pathLat = { direct:14, lan:4, relay:46 }[state.path];
+    var codecK  = { hevc:1.0, av1:1.18, h264:1.32 }[state.codec];
+    var resK    = { '1080':1.0, '1440':1.55, '2160':2.7 }[state.res];
+    var quality = { hevc:92, av1:96, h264:80 }[state.codec] - (state.fps >= 90 ? 2 : 0) - (state.path === 'relay' ? 4 : 0);
+    var lat = pathLat + (state.fps >= 90 ? 3 : 0) + (state.res === '2160' ? 4 : 0) + (state.codec === 'h264' ? 2 : 0);
+    var bw = 2.1 * resK * codecK * (state.fps / 60) * (state.path === 'relay' ? 1.05 : 1);
+    document.getElementById('latOut').textContent = lat + ' ms';
+    document.getElementById('bwOut').textContent = bw.toFixed(1) + ' Mbps';
+    document.getElementById('qOut').textContent = Math.max(40, Math.min(99, Math.round(quality))) + ' / 100';
+    document.getElementById('latBar').style.width = Math.min(100, Math.round(lat / 120 * 100)) + '%';
+    document.getElementById('bwBar').style.width = Math.min(100, Math.round(bw / 40 * 100)) + '%';
+    document.getElementById('qBar').style.width = Math.max(40, Math.min(99, Math.round(quality))) + '%';
+    var advice = lat <= 20 && quality >= 88 ? 'good for GUIs and low-latency interaction.' : lat <= 40 ? 'fine for daily office work and coding.' : 'switch to a direct path or lower the resolution.';
+    document.getElementById('verdict').textContent = 'Path ' + state.path + ' · ' + state.codec.toUpperCase() + ' · ' + state.res + 'p@' + state.fps + ' → ' + advice;
+  }
+  render();
+  document.getElementById('discordBtn').addEventListener('click', function(){ copyText('yyexee'); toastMsg('Copied Discord: yyexee'); });
+  document.getElementById('discordComm').addEventListener('click', function(){ copyText('yyexee'); toastMsg('Copied Discord: yyexee'); });
 })();
 </script>
-<div id="grp-pills" style="position:fixed;top:12px;right:16px;z-index:9999;display:flex;gap:8px;font-family:-apple-system,Segoe UI,sans-serif"><a href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer" aria-label="Telegram group DHSpojia" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#26A5E4;color:#fff;font-size:12px;font-weight:700;text-decoration:none">群组 DHSpojia</a><a href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer" aria-label="Telegram channel YYshentou" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:700;text-decoration:none">频道 YYshentou</a></div>
 </body>
 </html>
