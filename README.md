@@ -23,12 +23,8 @@
 
 ## What it is
 
-0.5 MB ultra-low-latency remote desktop — Tailscale + HEVC + WebRTC
 
-- Native host is only 0.5 MB; macOS / Windows / Linux supported
-- HEVC + WebRTC for ultra-low end-to-end latency
-- Virtual display — works on headless machines
-- Tailscale hole-punching: no public IP needed
+At roughly five hundred kilobytes for the entire standalone executable, graphical workstation control through tailremote bypasses bulky desktop-sharing installers and heavy runtime frameworks. Adaptive frame encoding preserves crisp text legibility even over constrained network links. Low-latency pointer and keyboard forwarding pairs with a tiny RAM footprint so tailremote stays responsive on resource-limited endpoints.
 
 ## Quick start
 
