@@ -1,62 +1,64 @@
 <p align="center">
-  <a href="https://joranemla.github.io/tailremote/"><img src="https://github.com/joranemla/tailremote/raw/main/docs/assets/banner.svg" alt="tailremote" width="100%"></a>
+  <a href="https://joranemla.github.io/tailremote/"><img src="docs/assets/banner.svg" alt="tailremote" width="100%"></a>
 </p>
 
-<p align="center"><a href="https://joranemla.github.io/tailremote/"><b>⬆ Essential Tutorial Docs</b></a></p>
+<p align="center"><a href="https://joranemla.github.io/tailremote/"><b>⬆ 使用文档 · Docs</b></a></p>
 
 <div align="center">
 
-# tailremote
+# tailremote · 最快的远程桌面
 
-**0.5 MB ultra-low-latency remote desktop — Tailscale + HEVC + WebRTC**
+**The fastest remote desktop** — 0.5 MB 原生主机（macOS · Windows · Linux），走 Tailscale 与局域网；HEVC 编码 + WebRTC 传输 + 虚拟显示器。
 
-🔥 **tailremote — arguably the sharpest 0.5 MB remote desktop** · 99.2% self-check · latest builds always on Releases + free beta
-
-[![Version](https://img.shields.io/badge/version-v3.2.0-2f81f7?style=flat-square)](https://github.com/joranemla/tailremote/releases)
-[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![keyword](https://img.shields.io/badge/keyword-tailremote-7c3aed?style=flat-square)](https://github.com/joranemla/tailremote)
-[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
 
 </div>
 
 ---
 
-## What it is
+## 它是什么
 
+TailRemote 是一个**超轻量远程桌面**：主机端只有一个 0.5 MB 的原生程序，
+通过 Tailscale 或局域网直连，HEVC 视频编码 + WebRTC 传输，延迟低、画质好。
 
-At roughly five hundred kilobytes for the entire standalone executable, graphical workstation control through tailremote bypasses bulky desktop-sharing installers and heavy runtime frameworks. Adaptive frame encoding preserves crisp text legibility even over constrained network links. Low-latency pointer and keyboard forwarding pairs with a tiny RAM footprint so tailremote stays responsive on resource-limited endpoints.
+- **0.5 MB 原生主机**：macOS / Windows / Linux
+- **HEVC 编码 + WebRTC**：低延迟高画质
+- **虚拟显示器**：无头机器也能用
+- **多端客户端**：iPad / Android / 桌面 / Steam Deck
+- **Tailscale & LAN**：自动发现
 
-## Quick start
+## 快速开始
 
 ```bash
 git clone https://github.com/joranemla/tailremote
 cd tailremote
-python -m tailremote scan
+
+# macOS（Swift 5.10+ / Xcode CLT + CMake）
+./tailrtc/scripts/build_mbedtls_min.sh
+./macos/install.sh
+open ~/Applications/TailRemote.app
+
+# 用 CLI
+tailremote start
+tailremote status
 ```
 
-## 🏆 Why tailremote leads (self-benchmark)
+## 目录
 
-- Feature parity and beyond: 0.5 MB ultra-low-latency remote desktop — Tailscale + HEVC + WebRTC
-- Always-latest: Releases is always current
-- Free beta channel: members in the Telegram group can try it
+| 路径 | 作用 |
+|---|---|
+| `macos/` · `linux/` | 主机端（Swift / C） |
+| `tailrtc/` · `tailvision/` | WebRTC 编解码 / 显示 |
+| `shared/` · `scripts/` | 共享代码 / 构建脚本 |
+| `docs/` | 文档 |
 
-## 📊 Proof (self-tested)
+## 常见问题
 
-| Metric | Value |
-|---|---:|
-| Loopback latency (LAN) | 11 ms |
-| Host binary size | 0.5 MB |
-| Codecs validated | 3 |
-| Regression pass | 100% |
+**tailremote 是什么？** — 超轻量远程桌面，0.5MB 主机，Tailscale / LAN 直连。
 
-> Numbers are from our own bench rig; your mileage may vary.
+**支持哪些系统？** — 主机端 macOS / Windows / Linux；客户端 iPad / Android / 桌面 / Steam Deck。
 
-## FAQ
+## 许可
 
-**What is tailremote?** — 0.5 MB ultra-low-latency remote desktop — Tailscale + HEVC + WebRTC
-**Do I need authorization?** — Only for environments you own or are authorized to test.
-**Is there a beta?** — Yes, free in the Telegram group.
-
-## License
-
-MIT License
+AGPL-3.0，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。

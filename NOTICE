@@ -1,0 +1,10 @@
+# NOTICE
+
+This repository is an adapted work.
+
+- Upstream: https://github.com/LewisOrton/tailremote (AGPL-3.0)
+- Changes: replaced author / repository / site / support links with joranemla/tailremote and its landing page,
+  rewrote README, added the docs landing page, removed upstream CI files.
+- Binary download / update endpoints (dl.tailremote.com, updates.tailremote.com) are left as-is
+  because they are functional endpoints referenced by the updater code.
+- Upstream LICENSE is retained.
